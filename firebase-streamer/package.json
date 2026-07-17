@@ -1,0 +1,12 @@
+{
+  "name": "firebase-streamer",
+  "version": "1.0.0",
+  "description": "Continuously push fake sensor readings to Firebase Realtime Database",
+  "main": "stream-readings.js",
+  "scripts": {
+    "start": "node stream-readings.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  }
+}

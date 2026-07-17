@@ -1,0 +1,82 @@
+{
+  "sensors": {
+    "temp_living_room": {
+      "name": "Living Room Temperature",
+      "location": "First Floor",
+      "unit": "Celsius",
+      "status": "online"
+    },
+    "temp_server_room": {
+      "name": "Server Rack A Temp",
+      "location": "Basement HQ",
+      "unit": "Celsius",
+      "status": "online"
+    },
+    "temp_outdoor": {
+      "name": "Backyard Weather Station",
+      "location": "Exterior Garden",
+      "unit": "Celsius",
+      "status": "offline"
+    },
+    "dist_garage": {
+      "name": "Garage Parking Sensor",
+      "location": "Main Garage Bay 1",
+      "unit": "Meters",
+      "status": "online"
+    },
+    "dist_water_tank": {
+      "name": "Rainwater Tank Level",
+      "location": "North Yard",
+      "unit": "Meters",
+      "status": "online"
+    }
+  },
+  "latest_readings": {
+    "temp_living_room": {
+      "value": 22.4,
+      "timestamp": 1784310600000
+    },
+    "temp_server_room": {
+      "value": 18.9,
+      "timestamp": 1784310600000
+    },
+    "temp_outdoor": {
+      "value": 14.2,
+      "timestamp": 1784305200000
+    },
+    "dist_garage": {
+      "value": 1.45,
+      "timestamp": 1784310612000
+    },
+    "dist_water_tank": {
+      "value": 3.12,
+      "timestamp": 1784310620000
+    }
+  },
+  "historical_readings": {
+    "temp_living_room": {
+      "log_001": { "value": 21.8, "timestamp": 1784310000000 },
+      "log_002": { "value": 22.1, "timestamp": 1784310300000 },
+      "log_003": { "value": 22.4, "timestamp": 1784310600000 }
+    },
+    "temp_server_room": {
+      "log_001": { "value": 19.5, "timestamp": 1784310000000 },
+      "log_002": { "value": 19.1, "timestamp": 1784310300000 },
+      "log_003": { "value": 18.9, "timestamp": 1784310600000 }
+    },
+    "temp_outdoor": {
+      "log_001": { "value": 15.0, "timestamp": 1784304600000 },
+      "log_002": { "value": 14.2, "timestamp": 1784305200000 }
+    },
+    "dist_garage": {
+      "log_001": { "value": 0.00, "timestamp": 1784310500000 },
+      "log_002": { "value": 0.85, "timestamp": 1784310550000 },
+      "log_003": { "value": 1.45, "timestamp": 1784310612000 }
+    },
+    "dist_water_tank": {
+      "log_001": { "value": 3.10, "timestamp": 1784310000000 },
+      "log_002": { "value": 3.11, "timestamp": 1784310300000 },
+      "log_003": { "value": 3.12, "timestamp": 1784310620000 }
+    }
+  }
+}

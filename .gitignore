@@ -1,0 +1,7 @@
+/secrets
+/firebase-streamer/node_modules/
+/firebase-streamer/npm-debug.log*
+/firebase-streamer/package-lock.json
+/firebase-streamer/.env
+/firebase-streamer/.env.*
+!/firebase-streamer/.env.example

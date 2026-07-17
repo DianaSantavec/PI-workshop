@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sensor Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Live monitoring</p>
+          <h1>Sensor Dashboard</h1>
+          <p class="subtext">View the latest readings, review historical trends, and spot overheating instantly.</p>
+        </div>
+      </header>
+
+      <section class="controls">
+        <label for="sensorSelect">Choose sensor</label>
+        <select id="sensorSelect"></select>
+      </section>
+
+      <section id="statusCard" class="status-card">
+        <div class="status-summary">
+          <div>
+            <p class="eyebrow">Current reading</p>
+            <h2 id="sensorName">Loading…</h2>
+            <p id="sensorLocation" class="muted"></p>
+          </div>
+          <div class="reading-value">
+            <span id="sensorValue">--</span>
+            <span id="sensorUnit"></span>
+          </div>
+        </div>
+        <p id="sensorTimestamp" class="timestamp"></p>
+        <p id="alertMessage" class="alert-text">Waiting for data…</p>
+      </section>
+
+      <section class="panel-grid">
+        <section class="panel">
+          <h3>Live sensor list</h3>
+          <ul id="sensorList" class="sensor-list"></ul>
+        </section>
+
+        <section class="panel">
+          <h3>Historical trend</h3>
+          <svg id="historyChart" viewBox="0 0 500 260" role="img" aria-label="Historical sensor trend"></svg>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
