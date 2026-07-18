@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PRNG Complete Sandbox</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+        }
+        h1 { border-bottom: 2px solid #d2d2d7; padding-bottom: 10px; margin-bottom: 5px; }
+        .subtitle { color: #86868b; margin-bottom: 25px; font-size: 16px; }
+        
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 440px;
+            gap: 25px;
+            margin-top: 20px;
+        }
+        @media (max-width: 850px) {
+            .workspace { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .control-group { display: flex; flex-direction: column; gap: 5px; }
+        label { font-size: 11px; font-weight: 700; color: #86868b; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        select, input {
+            padding: 10px;
+            font-size: 15px;
+            border-radius: 8px;
+            border: 1px solid #d2d2d7;
+            height: 42px;
+            box-sizing: border-box;
+            background: white;
+        }
+        input { width: 90px; }
+
+        button {
+            background-color: #0071e3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            height: 42px;
+            font-weight: 500;
+        }
+        button:hover { background-color: #0077ed; }
+
+        .canvas-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #e8e8ed;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        canvas {
+            background: #ffffff;
+            border: 2px solid #d2d2d7;
+            max-width: 100%;
+        }
+
+        .info-box {
+            background-color: #e8e8ed;
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+            margin-bottom: 20px;
+        }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #f5f5f7; }
+        th { color: #86868b; font-weight: 600; }
+        .status { font-style: italic; color: #86868b; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <h1>PRNG Visual & Statistical Sandbox</h1>
+    <div class="subtitle">Map coordinates on a high-visibility plot while analyzing raw frequency distribution percentages side by side.</div>
+
+    <div class="panel controls">
+        <div class="control-group">
+            <label for="algoSelect">PRNG Algorithm</label>
+            <select id="algoSelect" onchange="onAlgoChange()">
+                <option value="native">Native Math.random()</option>
+                <option value="lcg-good">High-Quality LCG (Numerical Recipes)</option>
+                <option value="lcg-poor">Poorly Designed LCG (Weak Constants)</option>
+            </select>
+        </div>
+
+        <div class="control-group" id="seedGroup" style="opacity: 0.3;">
+            <label for="seedInput">Seed</label>
+            <input type="number" id="seedInput" value="42" disabled>
+        </div>
+        
+        <div class="control-group">
+            <label for="sampleSize">Dots to Draw</label>
+            <select id="sampleSize">
+                <option value="5000">5,000 (Fast)</option>
+                <option value="20000" selected>20,000 (Clear)</option>
+                <option value="50000">50,000 (Dense)</option>
+            </select>
+        </div>
+
+        <button onclick="runExperiment()">Generate & Plot</button>
+        <span id="status" class="status"></span>
+    </div>
+
+    <div class="info-box" id="infoBox">
+        <strong>Native Engine:</strong> Uses browser-level bit-shifters. Highly unpredictable with clean spatial noise.
+    </div>
+
+    <div class="workspace">
+        <!-- Left: High-contrast White Canvas -->
+        <div class="panel canvas-container">
+            <label style="color: #86868b; margin-bottom: 8px; align-self: flex-start; font-size: 12px; font-weight: bold;">2D SPATIAL MAP</label>
+            <canvas id="plotCanvas" width="500" height="500"></canvas>
+        </div>
+
+        <!-- Right: Statistical Distribution Table -->
+        <div class="panel">
+            <h3>1D Distribution Metrics</h3>
+            <p style="font-size: 13px; color:#515154; margin-top:-5px; line-height: 1.4;">
+                Counts values distributed along the X-axis. Perfect uniformity means exactly **10.00%** per interval.
+            </p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>X Interval</th>
+                        <th>Actual %</th>
+                        <th>Variance from 10%</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr>
+                        <td colspan="3" style="text-align: center; color: #86868b; padding: 40px 0;">Click Generate to parse data.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function onAlgoChange() {
+            const algo = document.getElementById('algoSelect').value;
+            const seedGroup = document.getElementById('seedGroup');
+            const infoBox = document.getElementById('infoBox');
+            
+            if (algo === 'native') {
+                seedGroup.style.opacity = '0.3';
+                document.getElementById('seedInput').disabled = true;
+                infoBox.innerHTML = `<strong>Native Engine:</strong> Uses browser-level bit-shifters. Highly unpredictable with clean spatial noise.`;
+            } else if (algo === 'lcg-good') {
+                seedGroup.style.opacity = '1';
+                document.getElementById('seedInput').disabled = false;
+                infoBox.innerHTML = `<strong>High-Quality LCG:</strong> Using classic parameters (<code>a=1664525, c=1013904223</code>). Distributes points smoothly.`;
+            } else {
+                seedGroup.style.opacity = '1';
+                document.getElementById('seedInput').disabled = false;
+                infoBox.innerHTML = `<strong>Poorly Designed LCG:</strong> Intentional weak constraints (<code>a=65, c=1, mod=2048</code>). Notice how rows and columns stand out on the canvas, yet the percentages look fairly equal!`;
+            }
+        }
+
+        function runExperiment() {
+            const algo = document.getElementById('algoSelect').value;
+            const samples = parseInt(document.getElementById('sampleSize').value);
+            let seed = parseInt(document.getElementById('seedInput').value) || 0;
+            const statusSpan = document.getElementById('status');
+            
+            statusSpan.innerText = "Processing field data...";
+
+            let a, c, m;
+            if (algo === 'lcg-good') {
+                a = 1664525; c = 1013904223; m = 4294967296;
+            } else if (algo === 'lcg-poor') {
+                a = 65; c = 1; m = 2048; 
+            }
+
+            const canvas = document.getElementById('plotCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Pure crisp white canvas background
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            function getNextRandom() {
+                if (algo === 'native') return Math.random();
+                seed = (seed * a + c) % m;
+                return seed / m;
+            }
+
+            setTimeout(() => {
+                const buckets = new Array(10).fill(0);
+                const paintColor = algo === 'native' ? "#ff9500" : (algo === 'lcg-good' ? '#0071e3' : '#ff3b30');
+                ctx.fillStyle = paintColor;
+
+                for (let i = 0; i < samples; i++) {
+                    const valX = getNextRandom();
+                    const valY = getNextRandom();
+
+                    const x = valX * canvas.width;
+                    const y = valY * canvas.height;
+
+                    // Large solid blocks for ideal visibility
+                    ctx.fillRect(x, y, 3, 3);
+
+                    // Drop the X coordinate position into statistical bins
+                    const bucketIndex = Math.floor(valX * 10);
+                    if (bucketIndex >= 0 && bucketIndex < 10) {
+                        buckets[bucketIndex]++;
+                    }
+                }
+
+                // Render metrics table summary data
+                const tableBody = document.getElementById('tableBody');
+                tableBody.innerHTML = '';
+
+                buckets.forEach((count, index) => {
+                    const percentage = (count / samples) * 100;
+                    const variance = percentage - 10.0;
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>[0.${index} - 0.${index + 1})</strong></td>
+                        <td>${percentage.toFixed(2)}%</td>
+                        <td style="color: ${variance >= 0 ? '#34c759' : '#ff3b30'}">
+                            ${variance >= 0 ? '+' : ''}${variance.toFixed(2)}%
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+
+                statusSpan.innerText = "Done!";
+            }, 50);
+        }
+
+        // Run automatically on first boot
+        runExperiment();
+    </script>
+</body>
+</html>
